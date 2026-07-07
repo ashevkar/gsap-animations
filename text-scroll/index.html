@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&display=swap");
+
+        body {
+  margin: 0;
+  padding: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  background-color: #0d0d0d;
+  margin: 10%;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  height: 200vh;
+}
+
+.text {
+  font-size: 10vw;
+  letter-spacing: -0.01em;
+  line-height: 100%;
+  margin: 0;
+
+  width: 100%;
+  color: rgb(182, 182, 182, 0.2);
+  background: linear-gradient(to right, #b6b6b6, #b6b6b6) no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-size: 0%;
+  transition: background-size cubic-bezier(0.1, 0.5, 0.5, 1) 0.5s;
+
+  border-bottom: 1px solid #2f2b28;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  position: relative;
+
+  animation-name: reveal;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-timeline: view();
+  animation-range: entry 100% cover 50%;
+}
+
+@keyframes reveal {
+  to {
+    background-size: 100%;
+  }
+}
+
+span {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+
+  left: 0;
+  background-color: #eb5e55;;
+  color: #0d0d0d;
+
+  clip-path: polygon(0 35%, 100% 65%, 100% 65%, 0 35%);
+  transform-origin: center;
+  transition: all cubic-bezier(0.1, 0.5, 0.5, 1) 0.4s;
+
+  display: flex;
+  align-items: center;
+}
+
+.text:hover > span {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+    </style>
+<div class="container">
+  <h1 class="text">I SHIP CODE<span>NOT EXCUSES</span></h1>
+  <h1 class="text">BATTLE TESTED<span>IN PRODUCTION</span></h1>
+  <h1 class="text">ZERO BLOAT<span>MAX PERFORMANCE</span></h1>
+  <h1 class="text">RAW LOGIC<span>NO SHORTCUTS</span></h1>
+  <h1 class="text">TALK IS CHEAP<span>LET'S BUILD</span></h1>
+</div>
+</body>
+</html>

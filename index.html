@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSAP Demos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <!-- highlight.js for syntax coloring in code view -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #0ae448;
+      --green-dim: rgba(10, 228, 72, 0.08);
+      --green-border: rgba(10, 228, 72, 0.25);
+      --bg: #080808;
+      --surface: #0e0e0e;
+      --surface-2: #141414;
+      --border: rgba(255,255,255,0.06);
+      --text: #e8e8e8;
+      --text-muted: #555;
+      --font: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none; z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(10,228,72,0.04) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: relative; z-index: 1;
+      padding: 56px 64px 40px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left { display: flex; flex-direction: column; gap: 10px; }
+
+    .gsap-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
+      color: var(--green); background: var(--green-dim);
+      border: 1px solid var(--green-border);
+      padding: 4px 10px; border-radius: 2px; text-transform: uppercase; width: fit-content;
+    }
+
+    h1 { font-size: clamp(28px, 4vw, 46px); font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
+    h1 span { color: var(--green); font-weight: 700; }
+
+    .header-meta { font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; }
+
+    .demo-count { font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; text-align: right; }
+    .demo-count strong { display: block; font-size: 32px; font-weight: 300; color: var(--green); line-height: 1; margin-bottom: 4px; }
+
+    /* ─── GRID ─── */
+    main { position: relative; z-index: 1; padding: 56px 64px 80px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1px; background: var(--border); border: 1px solid var(--border);
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      position: relative; background: var(--surface);
+      cursor: pointer; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    .card::before {
+      content: ''; position: absolute; inset: 0;
+      background: var(--green-dim); opacity: 0;
+      transition: opacity 0.25s; pointer-events: none; z-index: 3;
+    }
+    .card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--green), transparent);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); z-index: 4;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover::after  { transform: scaleX(1); }
+
+    /* ─── PREVIEW ─── */
+    .card-preview {
+      width: 100%; height: 180px;
+      overflow: hidden; position: relative;
+      background: #060606; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .card-preview::after {
+      content: ''; position: absolute; inset: 0;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+      pointer-events: none; z-index: 2;
+    }
+    .card-preview iframe {
+      position: absolute; top: 0; left: 0;
+      width: 1280px; height: 720px;
+      transform-origin: top left;
+      pointer-events: none; border: none; display: block; background: #060606;
+    }
+
+    /* ─── CARD INFO ─── */
+    .card-info { padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+    .card-num { font-size: 10px; font-weight: 500; color: var(--text-muted); letter-spacing: 0.1em; }
+
+    .card-icon {
+      width: 28px; height: 28px; border: 1px solid var(--green-border); border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; background: var(--green-dim); flex-shrink: 0;
+    }
+    .card-icon svg { width: 13px; height: 13px; stroke: var(--green); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    .card-title { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.3; }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px solid var(--border); margin-top: auto;
+    }
+
+    .footer-btns { display: flex; gap: 6px; align-items: center; }
+
+    .view-btn, .code-btn {
+      font-family: var(--font); font-size: 9px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: none; cursor: pointer; position: relative; z-index: 5; line-height: 1;
+    }
+
+    .view-btn {
+      color: var(--green); border: 1px solid var(--green-border); padding: 6px 12px;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .view-btn:hover { background: var(--green); color: #000; border-color: var(--green); }
+
+    .code-btn {
+      color: var(--text-muted); border: 1px solid var(--border); padding: 6px 10px;
+      transition: color 0.2s, border-color 0.2s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .code-btn:hover { color: var(--green); border-color: var(--green-border); }
+
+    .arrow {
+      font-size: 15px; color: var(--text-muted);
+      transition: color 0.2s, transform 0.2s; position: relative; z-index: 5;
+    }
+    .card:hover .arrow { color: var(--green); transform: translate(3px,-3px); }
+
+    /* ─── SHARED OVERLAY BAR ─── */
+    .overlay-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; height: 44px;
+      background: var(--surface-2); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+
+    .overlay-title { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase; }
+    .overlay-title span { color: var(--green); }
+
+    .overlay-actions { display: flex; align-items: center; gap: 6px; }
+
+    .bar-btn {
+      font-family: var(--font); font-size: 9px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: none; border: 1px solid var(--border); padding: 5px 10px;
+      cursor: pointer; text-decoration: none; color: var(--text-muted);
+      transition: color 0.2s, border-color 0.2s;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .bar-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+    .bar-btn.green { background: var(--green); color: #000; border-color: var(--green); }
+    .bar-btn.green:hover { opacity: 0.85; }
+    .bar-btn.copied { color: var(--green); border-color: var(--green-border); }
+
+    /* ─── DEMO OVERLAY ─── */
+    #overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; flex-direction: column;
+      background: #000; visibility: hidden; opacity: 0;
+    }
+    #overlay.active { visibility: visible; }
+
+    #demo-frame { flex: 1; width: 100%; border: none; display: block; }
+
+    /* ─── CODE SPLIT OVERLAY ─── */
+    #code-overlay {
+      position: fixed; inset: 0; z-index: 1001;
+      display: flex; flex-direction: column;
+      background: var(--bg); visibility: hidden; opacity: 0;
+    }
+    #code-overlay.active { visibility: visible; }
+
+    .split-body {
+      flex: 1; display: flex; overflow: hidden;
+    }
+
+    /* Code panel */
+    .code-panel {
+      width: 50%; display: flex; flex-direction: column;
+      border-right: 1px solid var(--border); overflow: hidden;
+    }
+
+    .code-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; height: 36px;
+      background: #0c0c0c; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+
+    .code-panel-label {
+      font-size: 10px; color: var(--text-muted); letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .code-panel-label span { color: rgba(255,255,255,0.25); }
+
+    .code-scroll { flex: 1; overflow: auto; }
+
+    /* override hljs background to match our dark theme */
+    .code-scroll pre, .code-scroll pre code.hljs {
+      background: #0a0a0a !important;
+      font-family: var(--font) !important;
+      font-size: 12px !important;
+      line-height: 1.7 !important;
+      padding: 24px 28px !important;
+      margin: 0;
+    }
+
+    /* Preview panel */
+    .preview-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .preview-panel-header {
+      display: flex; align-items: center; padding: 0 18px; height: 36px;
+      background: #0c0c0c; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+
+    .preview-panel-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.08em; }
+
+    #code-preview-frame { flex: 1; width: 100%; border: none; display: block; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative; z-index: 1;
+      padding: 24px 64px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-text { font-size: 10px; color: var(--text-muted); letter-spacing: 0.06em; }
+    .footer-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(10,228,72,0.4); }
+      50%      { opacity: 0.7; box-shadow: 0 0 0 6px rgba(10,228,72,0); }
+    }
+
+    /* resize handle */
+    .resize-handle {
+      width: 4px; cursor: col-resize; background: var(--border); flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .resize-handle:hover, .resize-handle.dragging { background: var(--green-border); }
+
+    @media (max-width: 720px) {
+      header { padding: 32px 24px 28px; flex-direction: column; align-items: flex-start; gap: 16px; }
+      main   { padding: 32px 24px 60px; }
+      footer { padding: 20px 24px; }
+      .demo-count { text-align: left; }
+      .split-body { flex-direction: column; }
+      .code-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--border); height: 50%; }
+      .resize-handle { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <span class="gsap-badge">GSAP</span>
+      <h1>demo<span>.</span>lab</h1>
+      <p class="header-meta">// animation experiments &amp; explorations</p>
+    </div>
+    <div class="demo-count"><strong>09</strong>demos</div>
+  </header>
+
+  <main>
+    <div class="grid" id="grid">
+
+      <div class="card" data-src="scroll-parallax-wall/index.html" data-name="Scroll Parallax Wall">
+        <div class="card-preview">
+          <iframe src="scroll-parallax-wall/index.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">01</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="4"/><rect x="2" y="10" width="20" height="4"/><rect x="2" y="17" width="20" height="4"/></svg></div>
+          </div>
+          <div class="card-title">Scroll Parallax Wall</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="flip-card-gsap/flipCard.html" data-name="Flip Card">
+        <div class="card-preview">
+          <iframe src="flip-card-gsap/flipCard.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">02</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M7 3H4a1 1 0 00-1 1v3"/><path d="M17 3h3a1 1 0 011 1v3"/><path d="M21 17v3a1 1 0 01-1 1h-3"/><path d="M7 21H4a1 1 0 01-1-1v-3"/><path d="M12 8v8M8 12h8"/></svg></div>
+          </div>
+          <div class="card-title">Flip Card</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="Loading Animation /index.html" data-name="Loading Animation">
+        <div class="card-preview">
+          <iframe src="Loading Animation /index.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">03</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+          </div>
+          <div class="card-title">Loading Animation</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="Scroll-reveal-card/index.html" data-name="Scroll Reveal Card">
+        <div class="card-preview">
+          <iframe src="Scroll-reveal-card/index.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">04</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg></div>
+          </div>
+          <div class="card-title">Scroll Reveal Card</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="SVG-on-Scroll/index.html" data-name="SVG on Scroll">
+        <div class="card-preview">
+          <iframe src="SVG-on-Scroll/index.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">05</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg></div>
+          </div>
+          <div class="card-title">SVG on Scroll</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="text-scroll/index.html" data-name="Text Scroll">
+        <div class="card-preview">
+          <iframe src="text-scroll/index.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">06</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg></div>
+          </div>
+          <div class="card-title">Text Scroll</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="landing-page/index.html" data-name="Landing Page">
+        <div class="card-preview">
+          <iframe src="landing-page/index.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">07</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+          </div>
+          <div class="card-title">Landing Page</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="3d-image-gallery/image.html" data-name="3D Image Gallery">
+        <div class="card-preview">
+          <iframe src="3d-image-gallery/image.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">08</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 002 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+          </div>
+          <div class="card-title">3D Image Gallery</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-src="Crisp Loading Animation /index.html" data-name="Crisp Loading Animation">
+        <div class="card-preview">
+          <iframe src="Crisp Loading Animation /index.html" loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="card-info">
+          <div class="card-top">
+            <span class="card-num">09</span>
+            <div class="card-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          </div>
+          <div class="card-title">Crisp Loading Animation</div>
+          <div class="card-footer">
+            <div class="footer-btns">
+              <button class="view-btn">View Demo</button>
+              <button class="code-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+            </div>
+            <span class="arrow">↗</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <span class="footer-text">// gsap animation demos · 2024</span>
+    <div class="footer-dot"></div>
+  </footer>
+
+  <!-- DEMO FULLSCREEN OVERLAY -->
+  <div id="overlay">
+    <div class="overlay-bar">
+      <span class="overlay-title">demo / <span id="overlay-name"></span></span>
+      <div class="overlay-actions">
+        <a class="bar-btn" id="open-tab" target="_blank" href="#">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Open in Tab
+        </a>
+        <button class="bar-btn green" id="close-btn">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Close
+        </button>
+      </div>
+    </div>
+    <iframe id="demo-frame" src="" title="Demo"></iframe>
+  </div>
+
+  <!-- CODE SPLIT OVERLAY (CodePen-style) -->
+  <div id="code-overlay">
+    <div class="overlay-bar">
+      <span class="overlay-title">source / <span id="code-overlay-name"></span></span>
+      <div class="overlay-actions">
+        <button class="bar-btn" id="copy-btn">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy Code
+        </button>
+        <button class="bar-btn green" id="code-close-btn">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Close
+        </button>
+      </div>
+    </div>
+    <div class="split-body">
+      <!-- Code panel -->
+      <div class="code-panel" id="code-panel">
+        <div class="code-panel-header">
+          <span class="code-panel-label">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            HTML <span id="code-filename"></span>
+          </span>
+        </div>
+        <div class="code-scroll">
+          <pre><code class="language-html" id="code-content">// loading...</code></pre>
+        </div>
+      </div>
+      <!-- Drag handle -->
+      <div class="resize-handle" id="resize-handle"></div>
+      <!-- Preview panel -->
+      <div class="preview-panel" id="preview-panel">
+        <div class="preview-panel-header">
+          <span class="preview-panel-label">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+            Preview
+          </span>
+        </div>
+        <iframe id="code-preview-frame" src="" title="Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    // ── Scale card preview iframes ────────────────────────────────
+    const IFRAME_W = 1280, IFRAME_H = 720;
+
+    function scalePreview(p) {
+      const w = p.offsetWidth;
+      const scale = w / IFRAME_W;
+      p.style.height = Math.round(IFRAME_H * scale) + 'px';
+      const f = p.querySelector('iframe');
+      if (f) f.style.transform = `scale(${scale})`;
+    }
+
+    function scaleAll() { document.querySelectorAll('.card-preview').forEach(scalePreview); }
+
+    scaleAll();
+    new ResizeObserver(scaleAll).observe(document.querySelector('.grid'));
+
+    // ── Demo overlay ──────────────────────────────────────────────
+    const overlay     = document.getElementById('overlay');
+    const demoFrame   = document.getElementById('demo-frame');
+    const openTabLink = document.getElementById('open-tab');
+    const overlayName = document.getElementById('overlay-name');
+
+    function openDemo(src, name) {
+      overlayName.textContent = name;
+      openTabLink.href = src;
+      demoFrame.src = src;
+      overlay.classList.add('active');
+      gsap.fromTo(overlay, { opacity:0, y:10 }, { opacity:1, y:0, duration:0.3, ease:'power2.out' });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDemo() {
+      gsap.to(overlay, { opacity:0, y:8, duration:0.22, ease:'power2.in', onComplete: () => {
+        overlay.classList.remove('active');
+        demoFrame.src = '';
+        document.body.style.overflow = '';
+      }});
+    }
+
+    document.getElementById('close-btn').addEventListener('click', closeDemo);
+
+    // ── Code split overlay ────────────────────────────────────────
+    const codeOverlay       = document.getElementById('code-overlay');
+    const codeContent       = document.getElementById('code-content');
+    const codeFilename      = document.getElementById('code-filename');
+    const codeOverlayName   = document.getElementById('code-overlay-name');
+    const codePreviewFrame  = document.getElementById('code-preview-frame');
+    const copyBtn           = document.getElementById('copy-btn');
+    let rawCode = '';
+
+    async function openCode(src, name) {
+      codeOverlayName.textContent = name;
+      codeFilename.textContent = '— ' + src;
+      codeContent.textContent = '// loading…';
+      codeContent.removeAttribute('data-highlighted');
+      codePreviewFrame.src = src;
+
+      codeOverlay.classList.add('active');
+      gsap.fromTo(codeOverlay, { opacity:0, y:10 }, { opacity:1, y:0, duration:0.3, ease:'power2.out' });
+      document.body.style.overflow = 'hidden';
+
+      try {
+        const res = await fetch(src);
+        rawCode = await res.text();
+        codeContent.textContent = rawCode;
+        codeContent.removeAttribute('data-highlighted');
+        hljs.highlightElement(codeContent);
+      } catch (e) {
+        rawCode = '';
+        codeContent.textContent =
+          '// Could not fetch source via file:// protocol in this browser.\n' +
+          '// Serve the project with a local server:\n' +
+          '//   npx serve .\n' +
+          '// Then open http://localhost:3000';
+      }
+    }
+
+    function closeCode() {
+      gsap.to(codeOverlay, { opacity:0, y:8, duration:0.22, ease:'power2.in', onComplete: () => {
+        codeOverlay.classList.remove('active');
+        codePreviewFrame.src = '';
+        document.body.style.overflow = '';
+      }});
+    }
+
+    document.getElementById('code-close-btn').addEventListener('click', closeCode);
+
+    copyBtn.addEventListener('click', async () => {
+      if (!rawCode) return;
+      await navigator.clipboard.writeText(rawCode);
+      copyBtn.classList.add('copied');
+      const orig = copyBtn.innerHTML;
+      copyBtn.innerHTML = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => { copyBtn.classList.remove('copied'); copyBtn.innerHTML = orig; }, 2000);
+    });
+
+    // ── Card click routing ────────────────────────────────────────
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+      card.addEventListener('click', e => {
+        // code button → open code view
+        if (e.target.closest('.code-btn')) {
+          e.stopPropagation();
+          openCode(card.dataset.src, card.dataset.name);
+          return;
+        }
+        // anything else → open demo
+        openDemo(card.dataset.src, card.dataset.name);
+      });
+    });
+
+    // ── Escape key ────────────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (codeOverlay.classList.contains('active')) closeCode();
+      else if (overlay.classList.contains('active')) closeDemo();
+    });
+
+    // ── Draggable split divider ───────────────────────────────────
+    const handle      = document.getElementById('resize-handle');
+    const codePanel   = document.getElementById('code-panel');
+    const splitBody   = document.querySelector('.split-body');
+
+    handle.addEventListener('mousedown', e => {
+      e.preventDefault();
+      handle.classList.add('dragging');
+      const startX = e.clientX;
+      const startW = codePanel.offsetWidth;
+      const totalW = splitBody.offsetWidth;
+
+      function onMove(ev) {
+        const dx   = ev.clientX - startX;
+        const newW = Math.min(Math.max(startW + dx, 200), totalW - 200);
+        codePanel.style.width = newW + 'px';
+      }
+      function onUp() {
+        handle.classList.remove('dragging');
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+
+    // ── Entry animation ───────────────────────────────────────────
+    gsap.set('#grid .card', { opacity:0, y:16 });
+    gsap.set('header', { opacity:0, y:-20 });
+    gsap.set('footer', { opacity:0 });
+
+    gsap.timeline({ defaults: { ease:'power3.out' } })
+      .to('header',      { y:0, opacity:1, duration:0.7 })
+      .to('#grid .card', { y:0, opacity:1, duration:0.55, stagger:{ amount:0.5 } }, '-=0.35')
+      .to('footer',      { opacity:1, duration:0.4 }, '-=0.2');
+
+    // ── Card hover tilt ───────────────────────────────────────────
+    cards.forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width  - 0.5) * 5;
+        const y = ((e.clientY - r.top)  / r.height - 0.5) * -5;
+        gsap.to(card, { rotateX:y, rotateY:x, duration:0.3, ease:'power1.out', transformPerspective:900 });
+      });
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, { rotateX:0, rotateY:0, duration:0.5, ease:'elastic.out(1,0.5)' });
+      });
+    });
+  </script>
+</body>
+</html>
